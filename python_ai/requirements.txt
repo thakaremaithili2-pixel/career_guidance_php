@@ -1,0 +1,8 @@
+# app.py needs NO packages (standard library only).
+# Only needed to retrain the model (train_model.py / generate_dataset.py):
+scikit-learn
+pandas
+numpy
+joblib
+# Only needed if you want to run the old sklearn-based server (app_sklearn.py):
+flask
