@@ -8,23 +8,31 @@
 session_start();
 
 // ---------------- Database credentials ----------------
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'career_guidance');
-define('DB_USER', 'root');
-define('DB_PASS', ''); // set your MySQL root password if any
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_PORT', getenv('DB_PORT') ?: '3306');
+define('DB_NAME', getenv('DB_NAME') ?: 'career_guidance');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 
 // ---------------- Flask AI API URL ----------------
-define('FLASK_API_URL', 'http://127.0.0.1:5000/predict');
+define('FLASK_API_URL', getenv('FLASK_API_URL') ?: 'http://127.0.0.1:5000/predict');
+
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+];
+
+// The online database needs a secure (SSL) connection
+if (getenv('DB_SSL')) {
+    $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
+}
 
 try {
     $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+        "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4",
         DB_USER,
         DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
+        $options
     );
 } catch (PDOException $e) {
     die("Database connection failed: " . htmlspecialchars($e->getMessage()));

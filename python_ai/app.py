@@ -18,7 +18,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "model.json")
-HOST, PORT = "127.0.0.1", 5000
+HOST = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
+PORT = int(os.environ.get("PORT", 5000))
 
 if not os.path.exists(MODEL_PATH):
     raise FileNotFoundError(
